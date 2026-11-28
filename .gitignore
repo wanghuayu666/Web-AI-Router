@@ -1,0 +1,25 @@
+# macOS / OS
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Local runtime state & logs
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+.env
+.env.*
+
+# Runtime bridge / workspace artifacts
+bridge/*
+!bridge/.gitkeep
+workspace/*
+!workspace/.gitkeep

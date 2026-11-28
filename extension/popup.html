@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Web AI Router</title>
+  <style>
+    body { width: 310px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 12px; margin: 0; font-size: 13px; color: #1f2937; }
+    h3 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; }
+    .dot.on { background: #10b981; }
+    label { display: block; margin: 8px 0 3px; font-weight: 600; font-size: 12px; }
+    input { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; }
+    button { margin-top: 10px; width: 100%; padding: 8px; background: #2563eb; color: #fff; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .tabs { margin-top: 12px; border-top: 1px solid #e5e7eb; padding-top: 8px; }
+    .tab-item { padding: 4px 6px; background: #f3f4f6; border-radius: 4px; margin-bottom: 4px; font-size: 12px; display: flex; justify-content: space-between; }
+    .msg { margin-top: 6px; font-size: 11px; color: #059669; min-height: 14px; }
+    .cid { font-size: 10.5px; color: #6b7280; margin-top: 4px; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <h3><span>Web AI Router <span id="extVer" style="font-size:11px;font-weight:600;color:#2563eb;background:#eff6ff;padding:1px 6px;border-radius:999px;margin-left:4px;">v2.1.2</span></span><span id="dot" class="dot" title="Disconnected"></span></h3>
+  <label for="browserTag">浏览器显示名（如 Edge / Chrome / Brave）</label>
+  <input id="browserTag" placeholder="自动识别">
+  <label for="wsUrl">本地 Router 地址</label>
+  <input id="wsUrl" placeholder="ws://127.0.0.1:18865/ws">
+  <label for="token">本地鉴权 Token（通常自动获取）</label>
+  <input id="token" type="password" placeholder="留空自动向本地 Router 握手">
+  <div id="clientId" class="cid"></div>
+  <button id="saveBtn">保存并重连</button>
+  <div id="msg" class="msg"></div>
+  <div class="tabs">
+    <div style="font-weight:600;font-size:12px;margin-bottom:4px;">已挂载的 AI 标签页</div>
+    <div id="tabList">暂无（支持 Gemini / ChatGPT / Claude / Grok / DeepSeek）</div>
+  </div>
+  <details style="margin-top:10px;"><summary style="font-size:12px;font-weight:600;cursor:pointer;">最近日志</summary>
+    <pre id="logs" style="max-height:220px;overflow:auto;font-size:10.5px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:6px;white-space:pre-wrap;"></pre>
+  </details>
+  <script src="popup.js"></script>
+</body>
+</html>

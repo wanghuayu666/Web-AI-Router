@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check JavaScript syntax
+        run: |
+          for f in extension/*.js router/*.js; do
+            echo "Checking $f"
+            node -c "$f"
+          done
+
+      - name: Run Python unit tests & hygiene checks
+        run: python3 -m unittest discover -s router -p 'test_*.py' -v

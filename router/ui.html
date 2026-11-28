@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web AI Router · 多大脑多 Agent 控制台</title>
+  <link rel="stylesheet" href="/styles.css?v=__WBR_VERSION__">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">W</div>
+      <div>
+        <div class="brand-title">Web AI Router <span id="appVersion" class="badge READY" style="font-size:10px;vertical-align:middle;margin-left:4px;">v__WBR_VERSION__</span></div>
+        <div class="brand-sub">多大脑轮询 · 多 Agent 调度 · 流式</div>
+      </div>
+    </div>
+    <div class="panel-scroll">
+      <div>
+        <div class="section-title"><span>本地服务与任务码</span><span id="sseDot" class="dot err" title="实时推送未连接"></span></div>
+        <div class="card" id="bridgeCard">
+          <div class="status-row"><span><span class="dot err"></span> 检测中...</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title"><span>在线 AI 池</span><span id="workerCount">0</span></div>
+        <div class="card" id="workers">
+          <div class="muted-empty">等待浏览器扩展自动接入...</div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title"><span>高危待审批</span><span id="approvalCount">0</span></div>
+        <div class="card" id="approvals">
+          <div class="muted-empty">暂无待审批任务</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="svc-quick-row">
+        <button class="svc-quick-btn restart" id="restartSvcBtn">↻ 重启服务</button>
+        <button class="svc-quick-btn stop" id="stopSvcBtn">⏹ 停止服务</button>
+      </div>
+      <button class="settings-trigger" id="openSettingsBtn">
+        <span>⚙️ 服务和 Agent 设置</span>
+        <span id="autostartBadge" class="badge">设置</span>
+      </button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="topbar-left">
+        <span>统一指令控制台</span>
+        <span class="pill" id="modePill">⚡ 自动派单已开启</span>
+      </div>
+      <div class="topbar-left">
+        <span class="pill" id="activeTaskPill">空闲中</span>
+      </div>
+    </div>
+    <div id="chat">
+      <div id="msgList">
+        <div class="empty-state">
+          <h3>直接对话，自动区分讨论与本地执行</h3>
+          <p>普通问答网页 AI 直接回复（实时流式显示，含深度思考）；凡涉及本机代码开发、文件操作或内网运维的任务，系统自动派发给选定的执行 Agent，并在完成后由 AI 自动审阅整理为带表格与风险提示的完整中文交付报告。</p>
+        </div>
+      </div>
+      <div id="liveList"></div>
+    </div>
+    <footer>
+      <div class="composer-shell">
+        <div class="composer-top">
+          <div class="controls-group">
+            <label>WEB AI：
+              <select id="platform"><option value="">自动轮询（默认）</option></select>
+            </label>
+            <label>执行 Agent：
+              <select id="agentSelect"><option value="hermes-default">Hermes Agent</option></select>
+            </label>
+            <label class="toggle" title="关闭后仅纯聊天，不向网页 AI 下发协同执行规则">
+              <input type="checkbox" id="autoBridge" checked><span>自动派单</span>
+            </label>
+          </div>
+          <div class="controls-group">
+            <label class="toggle" title="勾选后按 Enter 直接发送，Shift+Enter 换行（已防中文输入法误触）">
+              <input type="checkbox" id="enterToSend" checked><span>Enter 发送</span>
+            </label>
+          </div>
+        </div>
+        <div class="input-row">
+          <textarea id="input" rows="2" placeholder="输入问题、开发需求或执行任务…（Enter 发送，Shift+Enter 换行）"></textarea>
+          <button class="send-btn" id="sendBtn">发送</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <aside class="sidebar right">
+    <div class="brand">
+      <div class="brand-logo agent">A</div>
+      <div style="min-width:0;flex:1;">
+        <div class="brand-title">本地 Agent 执行管线</div>
+        <!-- 第二行直接是状态胶囊（原来顶部的 #activeAgentBadge 已删除，避免两处重复且被截断） -->
+        <div class="brand-sub pipeline-pill ok" id="agentPipelineSub"><span class="dot ok"></span><span class="pipeline-text">Hermes · 在线待命</span></div>
+      </div>
+    </div>
+    <div class="panel-scroll" id="tasksPanel">
+      <div class="muted-empty" style="text-align:center;padding:24px 8px;">暂无任务执行记录</div>
+    </div>
+  </aside>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div id="modalTitle" style="font-weight:600;font-size:14px;">任务详情</div>
+          <div id="modalSub" style="font-size:11px;color:var(--text-muted);font-family:var(--mono);margin-top:2px;"></div>
+        </div>
+        <button class="btn-xs" id="closeModal">关闭</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div style="font-weight:600;font-size:15px;">⚙️ 系统设置与本地 Agent 管理</div>
+          <div id="serviceMeta" style="font-size:11px;color:var(--text-muted);font-family:var(--mono);margin-top:2px;">PID - · 运行中</div>
+        </div>
+        <button class="btn-xs" id="closeSettings">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="section-title">后台服务控制</div>
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:500;">开机自启动（macOS LaunchAgent 常驻守护）</div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">开启后登录系统自动在后台运行，异常退出自动拉起。</div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="autostartToggle"><span id="autostartLabel">关闭</span></label>
+          </div>
+        </div>
+        <div>
+          <div class="section-title"><span>已连接的本地 Agent</span><span class="badge READY">支持扩展</span></div>
+          <div id="agentsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div class="card" style="margin-top:10px;">
+            <div style="font-size:12.5px;font-weight:600;margin-bottom:4px;" id="agentFormTitle">+ 连接新的执行 Agent</div>
+            <div style="font-size:11.5px;color:var(--text-muted);" id="agentTypeHint">支持 5 种驱动：WatchPaths 协议桥 / 文件信箱 / 本机命令行 / SSH 远端 / WebSocket 远端。</div>
+            <input type="hidden" id="newAgentId">
+            <div class="form-grid">
+              <input class="field" id="newAgentName" placeholder="Agent 名称（如 Claude Code 本机）">
+              <input class="field" id="newAgentRole" placeholder="能力定位（如 全栈开发 / 全能执行）">
+              <select id="newAgentType"></select>
+              <input class="field" id="newAgentTarget" data-for="watchpaths file" placeholder="目录绝对路径">
+              <input class="field" id="newAgentHost" data-for="ssh" placeholder="SSH 主机（~/.ssh/config 别名或 user@ip）">
+              <input class="field" id="newAgentCommand" data-for="cli ssh" placeholder="命令模板">
+              <input class="field" id="newAgentCwd" data-for="cli dsh" placeholder="工作目录（可选）">
+              <input class="field" id="newAgentBaseUrl" data-for="hermes-api" placeholder="Hermes 地址，如 http://127.0.0.1:8642">
+              <select id="newAgentKeySource" data-for="hermes-api"><option value="manual">手动填写 API Key（远程 Hermes）</option><option value="local">自动获取本机 ~/.hermes/.env</option></select>
+              <input class="field" id="newAgentApiKey" data-for="hermes-api" type="password" placeholder="API Key（留空则保持原值）">
+              <input class="field" id="newAgentProfile" data-for="dsh" placeholder="DSH profile（默认 wbr）">
+              <input class="field" id="newAgentModel" data-for="dsh hermes-api" placeholder="模型（可选；DSH 写 provider/model）">
+              <input class="field" id="newAgentTimeout" data-for="cli ssh dsh hermes-api" placeholder="单任务超时秒数（默认 3600）">
+              <input class="field" id="newAgentConcurrency" data-for="file cli ssh ws dsh hermes-api" placeholder="并发上限（默认 1）">
+              <input class="field" id="newAgentCaps" placeholder="能力标签（逗号分隔，留空即不声明）">
+              <input class="field" id="newAgentNotes" style="grid-column:1/-1;" placeholder="环境备注（可选，会作为参考发给网页 AI）">
+            </div>
+            <div class="path-hint" id="agentCmdHint" style="margin-top:6px;"></div>
+            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <label class="toggle" style="font-size:12px;"><input type="checkbox" id="newAgentDefault"> 设为默认执行 Agent</label>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-xs" id="resetAgentFormBtn">清空</button>
+                <button class="btn-xs" id="testAgentBtn">🧪 测试连接</button>
+                <button class="btn-xs primary" id="addAgentBtn">保存并连接</button>
+              </div>
+            </div>
+            <div id="agentTestResult" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>window.__WBR_TOKEN__ = "__WBR_UI_TOKEN__";</script>
+  <script src="/markdown.js?v=__WBR_VERSION__"></script>
+  <script src="/app.js?v=__WBR_VERSION__"></script>
+</body>
+</html>

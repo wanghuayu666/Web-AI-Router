@@ -6,6 +6,8 @@
 
 > **版本演进**：本项目是原 [**Agent File Bridge (v1)**](./agent-bridge-github/README.md) 的架构升级版，从「共享目录状态机 + 邮件触发」升级为「多浏览器网页 AI 聚合 + 独立本地控制台 + 多驱动 Agent 编排」。原版文档与可复现蓝图已完整归档于 [`agent-bridge-github/`](./agent-bridge-github/) 目录中。
 
+![Web AI Router 控制台界面](assets/console-screenshot.png)
+
 ## 一、核心功能
 
 ### 1. 多浏览器网页 AI 聚合与调度

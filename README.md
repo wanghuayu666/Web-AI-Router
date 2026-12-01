@@ -1,5 +1,8 @@
 # Web AI Router
 
+> **🆕 现在有 App 版本了：[荔枝Pro / LycheePro](https://github.com/wanghuayu666/LycheePro)**
+> 独立桌面应用（macOS / Windows 均有安装包，下载即用），不需要浏览器扩展、不需要 Python，多账号网页 AI 聚合 + 本地 Agent 执行照旧全部在本机完成。升级点与安装包见仓库 README。
+
 **Web AI Router** 是一个开源、本地优先（Local-First）的多浏览器网页 AI 调度与本地执行 Agent 编排平台。
 
 它将你在浏览器中登录的多个网页版大模型汇聚到统一的本地控制台，并与本地或远端执行 Agent 打通，实现 **「网页 AI 规划决策 → 执行 Agent 真实落地 → 网页 AI 自动验收交付」** 的完整闭环。零邮件依赖、零第三方云端中转、所有数据留存在本机。
